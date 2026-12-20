@@ -60,11 +60,24 @@ def write(cc, updated, rows):
 
 
 def main(argv):
-    args = [a for a in argv[1:] if not a.startswith("--")]
-    limit = 50
-    for a in argv[1:]:
-        if a.startswith("--limit"):
-            limit = int(a.split("=", 1)[1]) if "=" in a else limit
+    """Parse `cc... [--limit N]` or `[--limit=N]`."""
+    args, limit = [], 50
+    rest = argv[1:]
+    i = 0
+    while i < len(rest):
+        a = rest[i]
+        if a == "--limit":
+            if i + 1 >= len(rest):
+                print("--limit needs a number", file=sys.stderr)
+                return 2
+            limit = int(rest[i + 1])
+            i += 2
+            continue
+        if a.startswith("--limit="):
+            limit = int(a.split("=", 1)[1])
+        elif not a.startswith("--"):
+            args.append(a)
+        i += 1
     if not args:
         print(__doc__)
         return 1
